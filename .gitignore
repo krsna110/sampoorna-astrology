@@ -1,1 +1,6 @@
 .uix/
+.env
+.env.*
+*.sqlite*
+node_modules/
+*.log

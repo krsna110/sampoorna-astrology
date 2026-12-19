@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 360" fill="none">
+ <defs>
+  <linearGradient id="cloth" x2="1" y2="1"><stop stop-color="#31577a"/><stop offset=".5" stop-color="#142d4e"/><stop offset="1" stop-color="#08172e"/></linearGradient>
+  <linearGradient id="gold"><stop stop-color="#be7930"/><stop offset=".45" stop-color="#ffe4a8"/><stop offset="1" stop-color="#bd792b"/></linearGradient>
+  <radialGradient id="haze"><stop stop-color="#f5d699"/><stop offset="1" stop-color="#f5d699" stop-opacity="0"/></radialGradient>
+  <path id="star" d="M0-11Q1-1 10 0Q1 1 0 11Q-1 1-10 0Q-1-1 0-11Z" fill="#bf8132"/>
+  <g id="chart" stroke-linejoin="round"><path d="M-42-42H42V42H-42ZM-42-42 42 42M42-42-42 42M0-42 42 0 0 42-42 0Z"/><circle cy="-21" r="3" fill="currentColor"/></g>
+ </defs>
+ <ellipse cx="235" cy="182" rx="235" ry="177" fill="url(#haze)"/>
+ <g stroke="#c49143" opacity=".65">
+  <circle cx="226" cy="176" r="165" stroke-dasharray="1 5"/>
+  <circle cx="226" cy="176" r="156"/>
+  <ellipse cx="235" cy="180" rx="229" ry="100" transform="rotate(-19 235 180)"/>
+ </g>
+ <use href="#star" x="331" y="47"/><use href="#star" x="28" y="171"/><use href="#star" x="441" y="122"/>
+ <ellipse cx="236" cy="310" rx="223" ry="45" fill="url(#haze)"/>
+ <g transform="translate(47 67) rotate(-8 90 120)">
+  <rect width="177" height="243" rx="7" fill="#10223b"/>
+  <rect x="3" y="225" width="172" height="15" rx="6" fill="#e3cda2"/>
+  <path stroke="#b69964" d="M9 235H175M5 232H175"/>
+  <rect width="177" height="231" rx="6" fill="url(#cloth)"/>
+  <path d="M10 0V231" stroke="#07152a" stroke-width="4" opacity=".45"/>
+  <g stroke="url(#gold)"><rect x="17" y="7" width="153" height="217"/><rect x="21" y="11" width="145" height="209"/></g>
+  <g fill="#ffdf9d" text-anchor="middle">
+   <text x="94" y="36" font-family="sans-serif" letter-spacing="2" font-size="8">SAMPOORNA</text>
+   <text x="94" y="84" font-family="Georgia,serif" font-size="43">BNN</text>
+  </g>
+  <g transform="translate(94 154)" stroke="#ebc87d" color="#ffd092"><circle r="47"/><circle r="51" stroke-dasharray="1 3"/><use href="#chart" transform="scale(.74)"/></g>
+ </g>
+ <g transform="translate(194 94) rotate(5 116 80)">
+  <rect width="236" height="165" rx="12" fill="#081429" stroke="#a56c30" stroke-width="2"/>
+  <rect x="8" y="9" width="220" height="147" rx="7" fill="url(#cloth)"/>
+  <g stroke="#e5bf75" color="#e5bf75" opacity=".75" transform="translate(87 74) scale(1.18)"><use href="#chart"/></g>
+  <g stroke="#efd9ad" stroke-width="3" stroke-linecap="round"><path d="M160 51h49m-49 10h34m-34 10h41m-41 17h45m-45 10h26" opacity=".62"/><path d="M22 141H214" opacity=".45"/><path d="M22 141H98"/></g>
+  <circle cx="98" cy="141" r="4" fill="#f9c76f"/>
+  <circle cx="118" cy="78" r="27" fill="#fdd289" stroke="#fff2d0" stroke-width="2"/><path d="M111 65 131 78 111 91Z" fill="#162941"/>
+ </g>
+ <g transform="translate(198 222) rotate(-6 82 54)">
+  <rect width="166" height="111" rx="3" fill="#fffbef" stroke="#af7234"/>
+  <rect x="5" y="5" width="156" height="101" stroke="#c99851"/>
+  <use href="#star" transform="translate(83 25) scale(.8)"/>
+  <path stroke="#1a3556" stroke-width="4" d="M38 43h90"/>
+  <path stroke="#d6b884" stroke-width="2" d="M27 54h112M36 61h94M50 68h66M24 90h40"/>
+  <path d="M117 81l-3 20 8-5 6 6 3-21" fill="#273f5d"/>
+  <circle cx="124" cy="81" r="12" fill="url(#gold)" stroke="#ae7438"/><circle cx="124" cy="81" r="8" stroke="#fff3c8"/>
+ </g>
+</svg>
