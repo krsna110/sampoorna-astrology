@@ -52,8 +52,9 @@ export function ledger(config,env,dbPath=':memory:'){
  }
  function visit(){db.prepare('INSERT INTO views(batch,visitors) VALUES(?,1) ON CONFLICT(batch) DO UPDATE SET visitors=visitors+1').run(String(config.date||'pending'))}
  function checkout({price,start:requested}={},count=true,now=Date.now()){
-  if(!ready||!scheduleFor(config,now).live||price!==config.price||requested!==start)return null;
-  if(count)db.prepare('INSERT INTO activity(batch,checkouts) VALUES(?,1) ON CONFLICT(batch) DO UPDATE SET checkouts=checkouts+1').run(config.date);
+  const {live,hosted}=scheduleFor(config,now);
+  if(!live||(!hosted&&!ready)||price!==config.price||requested!==(config.date?start:null))return null;
+  if(count)db.prepare('INSERT INTO activity(batch,checkouts) VALUES(?,1) ON CONFLICT(batch) DO UPDATE SET checkouts=checkouts+1').run(config.date||'pending');
   return {url:config.paymentURL,price:config.price};
  }
  function spend(amount){

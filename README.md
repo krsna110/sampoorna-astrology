@@ -1,6 +1,10 @@
 # Sampoorna Astrology · BNN registration
 
-This package includes a working pending-batch site, its editable source and a Node payment-verification service. No credentials or live deployments are included.
+The registration buttons open [Sampoorna's ₹49 Razorpay page](https://rzp.io/rzp/srzIOft) directly. In `hosted` mode Razorpay handles payment and the organiser manages confirmation and joining instructions. A click only counts as a checkout handoff. The site cannot confirm purchases or deliver a private invitation without the verification service.
+
+A null date keeps the hosted link available while the next class date is unconfirmed. Set `registrationOpen` to false and rebuild to pause the buttons. Once a date is specified, the script switches to batch updates at the scheduled start. Set the same cutoff in Razorpay because a static HTML link can still be used with JavaScript off. Check the date, refund terms, access details and the payment page's post-payment instructions before publishing.
+
+ No credentials or live deployments are included.
 
 ## Preview and publish
 
@@ -8,13 +12,15 @@ Open [the landing page](index.html) directly, or run `npm start` with Node 22.13
 
 Edit `offer.json` for the offer, `build.mjs` for copy and layout, `art.mjs` for illustrations, and `styles.css` and `script.js` for presentation and interaction. Run `npm run build` and `npm test` after edits. Restart the server to pick up changed files. Never put secrets in the offer file. Its contents are public.
 
-For the pending state, static hosting of the four root HTML files, `styles.css`, `script.js`, `schedule.js` and `assets/` is sufficient for the visible pages. Use the Node server for the conversion report and verified access. Publish only the public files and required API routes through HTTPS. Keep the database, source, logs and secrets outside the web root. Use a single service instance and persistent storage. Back up the existing deployment before replacing it. If a smoke test fails, restore the previous build with booking disabled and pause the payment page.
+For hosted checkout, static hosting of the four root HTML files, `styles.css`, `script.js`, `schedule.js` and `assets/` is sufficient for the visible pages. Use the Node server for the conversion report and verified access. Publish only the public files and required API routes through HTTPS. Keep the database, source, logs and secrets outside the web root. Use a single service instance and persistent storage. Back up the existing deployment before replacing it. If a smoke test fails, restore the previous build with booking disabled and pause the payment page.
 
-## Before opening a paid batch
+## Optional server-verified registration
+
+To switch from direct links to server verification, set `checkoutMode` to `verified` and `registrationOpen` to false during setup. The following instructions apply to verified mode.
 
 1. Confirm the next date, refund terms, certificate conditions and delivery process for personal guidance. Set `date` to YYYY-MM-DD, retaining local Indian time 12:00, and fill `replayDetails` (delivery method and access period), `refundPolicy`, `certificateDetails` and `guidanceDetails` in Hinglish. The no-payment state stays active if any of these fields are missing. The registration button expires at the scheduled start using the visitor and server clocks.
 2. Check that the public WhatsApp invite from Sampoorna's original privacy page is active and intended for general enquiries. Replace it with a separate enquiry chat if needed. Confirm the published mentor images, quoted review excerpts, privacy copy, contact details, use of Meta Pixel and necessary consent before launch. The course preview is a worked example. To add the mentor's actual lesson clip, place an MP4 and captions VTT in `assets/` and specify their filenames in `video` and `captions`.
-3. Use a dedicated Razorpay page for this batch. The previous link is disconnected. Configure the dedicated ₹49 checkout and enter its URL in `paymentURL`. Confirm the ₹49 amount. Close any previous page and set the provider's registration cutoff independently. Removing a link from this site cannot disable the old external URL.
+3. Use a dedicated Razorpay page for this batch. Confirm the ₹49 page in `paymentURL` supports the batch identifier described below. Update the link if a dedicated checkout is needed. Confirm the ₹49 amount. Close any previous page and set the provider's registration cutoff independently. Removing a link from this site cannot disable the old external URL.
 4. Set the checkout heading to **Live BNN Masterclass with Dr. Anchal Rana · ₹49**. Put the confirmed full date, 12 PM IST and 90 minutes first. Suggested description follows.
 
 > Simple Hinglish mein Bhrigu Nandi Nadi ke basics seekhiye. Live kundli demo dekhiye aur apne sawaal poochhiye. Har paid participant ko recording, eBook, study material aur personal guidance milegi. Certificate completion ke baad milega. Joining details ke liye checkout par apna WhatsApp number dein.

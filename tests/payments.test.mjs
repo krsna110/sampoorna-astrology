@@ -57,8 +57,37 @@ test('site pages have the same offer and no legacy values or placeholders',()=>{
  const cfg=JSON.parse(readFileSync(new URL('../offer.json',import.meta.url)));
  for(const page of ['index','privacy-policy','about','thankyou']){
   const html=readFileSync(new URL('../'+page+'.html',import.meta.url),'utf8');
-  assert.doesNotMatch(html,/₹21|₹51|srzIOft|WHATSAPP_LINK|18 seats|86% full|7:00 PM|90% students/);
+  assert.doesNotMatch(html,/₹21|₹51|WHATSAPP_LINK|18 seats|86% full|7:00 PM|90% students/);
   assert.deepEqual(JSON.parse(html.match(/id="offer-data">([^<]+)/)[1]),cfg);
+ }
+});
+test('hosted checkout links work on all pages without scripts, dates or API credentials',()=>{
+ const cfg=JSON.parse(readFileSync(new URL('../offer.json',import.meta.url)));
+ if(cfg.checkoutMode!=='hosted'||!scheduleFor(cfg).live)return;
+ assert.equal(cfg.price,49);
+ assert.equal(cfg.paymentURL,'https://rzp.io/rzp/srzIOft');
+ const expected={index:['header','hero','curriculum','offer','closing','sticky'],about:['header','about'],'privacy-policy':['header'],thankyou:['header','retry']};
+ for(const [page,positions] of Object.entries(expected)){
+  const html=readFileSync(new URL('../'+page+'.html',import.meta.url),'utf8');
+  const links=[...html.matchAll(/<a [^>]*href="([^"]+)" data-action="([^"]+)">[\s\S]*?<\/a>/g)];
+  assert.deepEqual(links.map(m=>m[2]),positions);
+  for(const [tag,url] of links){
+   assert.equal(url,cfg.paymentURL);
+   assert.match(tag,/Reserve My Seat – ₹49/);
+  }
+ }
+});
+test('hosted checkout counts handoffs separately and still respects closure and expiry',()=>{
+ const c={...setup,date:null,checkoutMode:'hosted',registrationOpen:true,paymentURL:'https://rzp.io/rzp/test'};
+ const s=ledger(c,{});
+ assert.equal(s.checkout({price:49,start:null}).url,c.paymentURL);
+ assert.equal(s.report()[0].checkouts,1);
+ assert.equal(s.report()[0].purchases,0);
+ assert.equal(s.verify(who).status,'unknown');
+ assert.equal(s.checkout({price:21,start:null}),null);
+ s.close();
+ for(const change of [{date:'2020-01-01'},{date:'2031-02-31'},{registrationOpen:false},{paymentURL:'https://example.org'}]){
+  assert.equal(scheduleFor({...c,...change}).live,false);
  }
 });
 test('all 13 sections, CTA positions, public fee and learning terms',()=>{

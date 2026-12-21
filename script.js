@@ -29,7 +29,7 @@ if(page==='index'){
  track('ViewContent',{content_name:'BNN Masterclass',value:config.price,currency:'INR'});
 }
 if(page==='index' && production)fetch('api/visit',{method:'POST',keepalive:true}).catch(()=>{});
-const start=scheduleFor(config).stamp;
+const {stamp:start,hosted}=scheduleFor(config);
 const scheduled=()=>scheduleFor(config).future;
 const open=()=>scheduleFor(config).live;
 const fmt=stamp=>new Intl.DateTimeFormat('en-IN',{dateStyle:'long',timeZone:'Asia/Kolkata'}).format(stamp);
@@ -38,9 +38,10 @@ function refresh(){
  const active=open(), date=scheduled()?fmt(start):'Agli date jald announce hogi';
  all('[data-assurance]').forEach(n=>n.textContent=active?'Secure payment · Joining details on WhatsApp':'Updates lene ke liye payment nahi chahiye');
  all('[data-date]').forEach(n=>n.textContent=date);
- all('[data-info]').forEach(n=>n.textContent=date+(active?' · Razorpay payment · WhatsApp access':' · Updates free hain'));
+ all('[data-info]').forEach(n=>n.textContent=date+(active?' · Pay via Razorpay':' · Updates free hain'));
  $('[data-update]').textContent=(scheduled()?date+' ke liye registration band hai.':'Agli date abhi confirm nahi hui hai.')+' Updates ke liye Sampoorna ki WhatsApp community join karein ya humein email karein.';
  for(const b of buttons){
+  b.href=active&&hosted?config.paymentURL:'#contact';
   b.querySelector('span').textContent=active?'Reserve My Seat – ₹'+config.price:(b.matches('.compact')?'Get batch updates':'Get next batch updates');
   b.firstElementChild.style.display=active?'none':'';
  }
@@ -60,9 +61,19 @@ document.addEventListener('click',e=>{if(!menu.contains(e.target))showNav(false)
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.matches('.open')){showNav(false);menu.focus()}});
 let position;
 buttons.forEach(b=>b.onclick=e=>{
- e.preventDefault();refresh();position=b.dataset.action;
- track('CTA_Click',{position,intent:open()?'book':'updates'});
- $(open()?'#booking':'#updates').showModal();
+ refresh();position=b.dataset.action;
+ const active=open();
+ track('CTA_Click',{position,intent:active?'book':'updates'});
+ if(active&&hosted){
+  // Use native navigation even on static hosting. No tracking request blocks payment.
+  track('InitiateCheckout',{value:config.price,currency:'INR',position});
+  if(production)fetch('api/checkout',{method:'POST',keepalive:true,
+   headers:{'Content-Type':'application/json'},body:JSON.stringify({price:config.price,start})
+  }).catch(()=>{});
+  return;
+ }
+ e.preventDefault();
+ $(active?'#booking':'#updates').showModal();
 });
 all('dialog').forEach(d=>d.addEventListener('click',e=>{
  if(e.target!==d)return;
@@ -135,8 +146,9 @@ if(query.get('status')==='cancelled'){
 }
 form.hidden=false;
 if(query.get('status')!=='cancelled')msg.textContent='Razorpay receipt ka payment ID aur checkout par diya hua email daalein.';
-if(location.protocol==='file:'||!config.date){
- form.hidden=true;msg.textContent='Payment verify karne ke liye Sampoorna team se contact karein. Apna Razorpay receipt ID paas rakhein.';
+if(location.protocol==='file:'||!config.date||hosted){
+ form.hidden=true;
+ msg.textContent=(query.get('status')==='cancelled'?'Checkout band ho gaya. ':'')+'Agar paise kat gaye hain toh dobara payment na karein. Apni Razorpay receipt ID ke saath Sampoorna team se contact karein.';
 }
 function calendar(start,minutes){
  const stamp=ms=>new Date(ms).toISOString().replace(/[-:]/g,'').replace(/\.\d+Z/,'Z');

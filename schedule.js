@@ -4,10 +4,12 @@ function scheduleFor(c, now=Date.now()){
    /^([01]\d|2[0-3]):[0-5]\d$/.test(c.time);
  const stamp=valid?Date.parse(c.date+'T'+c.time+':00+05:30'):NaN;
  const future=stamp>now && new Date(stamp+19800000).toISOString().slice(0,10)===c.date;
- const live=future && c.registrationOpen===true &&
+ const hosted=c.checkoutMode==='hosted';
+ const eligible=hosted ? (c.date===null||future) : future &&
+   [c.replayDetails,c.guidanceDetails,c.certificateDetails,c.refundPolicy].every(v=>typeof v==='string'&&!!v.trim());
+ const live=eligible && c.registrationOpen===true &&
    Number.isSafeInteger(c.price) && c.price>0 &&
-   [c.replayDetails,c.guidanceDetails,c.certificateDetails,c.refundPolicy].every(v=>typeof v==='string'&&!!v.trim()) &&
    /^https:\/\/(rzp\.io|pages\.razorpay\.com)\/[A-Za-z0-9/_-]+$/.test(c.paymentURL);
- return {stamp,future,live};
+ return {stamp,future,live,hosted};
 }
 globalThis.scheduleFor=scheduleFor;

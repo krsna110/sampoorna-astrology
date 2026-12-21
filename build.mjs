@@ -1,6 +1,7 @@
 import {readFileSync,writeFileSync,existsSync} from 'node:fs';
 import {icon as i,mark,wheel,constellation,chart} from './art.mjs';
 import {fileURLToPath} from 'node:url';
+import './schedule.js';
 process.chdir(fileURLToPath(new URL('.',import.meta.url)));
 const cfg=JSON.parse(readFileSync('offer.json','utf8'));
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
@@ -11,7 +12,13 @@ const duration=cfg.minutes+' min';
 const brand=`<a class="brand" href="index.html" aria-label="Sampoorna Astrology home">${mark}<span>Sampoorna<small>Astrology</small></span></a>`;
 const support=`<a href="mailto:${esc(cfg.supportEmail)}">${esc(cfg.supportEmail)}</a>`;
 const label=t=>`<div class="label">${i('star')}${t}</div>`;
-function action(pos,compact=false){return `<a class="action ${compact?'compact':''}" href="#contact" data-action="${pos}">${i('chat')}<span>${compact?'Get batch updates':'Get next batch updates'}</span>${i('arrow')}</a>`}
+const {live,hosted}=scheduleFor(cfg);
+const direct=live && hosted;
+function action(pos,compact=false){
+ const href=direct?esc(cfg.paymentURL):'#contact';
+ const text=direct?'Reserve My Seat – '+fee:(compact?'Get batch updates':'Get next batch updates');
+ return `<a class="action ${compact?'compact':''}" href="${href}" data-action="${pos}">${i(direct?'lock':'chat')}<span>${text}</span>${i('arrow')}</a>`;
+}
 const menu=home=>`<header><div class="wrap head">${brand}<nav id="main-nav" aria-label="Main navigation">${[['demo','Class preview'],['syllabus','Curriculum'],['mentor','Mentor'],['faq','FAQs']].map(([hash,text])=>`<a href="${home?'':'index.html'}#${hash}">${text}</a>`).join('')}</nav>${action('header',true)}<a href="${home?'': 'index.html'}#demo" class="mobile-preview">Preview</a><button type="button" id="menu" aria-expanded="false" aria-label="Toggle navigation" aria-controls="main-nav">${i('menu')}${i('close')}</button></div></header>`;
 const lessons=[
  ['BNN ke basics','BNN mein kundli padhne ki shuruaat kahaan se hoti hai?'],
@@ -39,9 +46,9 @@ const audience=[
  ['Tarot aur occult practitioners','Agar aap apni practice ke saath astrology ka nazariya bhi samajhna chahte hain.'],
  ['Curious learners','Padhai, kaam ya ghar ke saath astrology explore karne ke liye ek live session.']
 ];
-const replay=esc(cfg.replayDetails)||'Recording kab aur kitne din ke liye milegi, yeh registration khulne se pehle bataya jaayega.';
-const guidance=esc(cfg.guidanceDetails)||'Personal guidance ka tareeka registration khulne se pehle bataya jaayega.';
-const certificate=esc(cfg.certificateDetails)||'Certificate ki shartein registration khulne se pehle batayi jaayengi.';
+const replay=esc(cfg.replayDetails)||`Recording ki access duration ke liye ${support} par poochhein.`;
+const guidance=esc(cfg.guidanceDetails)||`Personal guidance kaise milegi, yeh jaanne ke liye ${support} par likhein.`;
+const certificate=esc(cfg.certificateDetails)||`Certificate ki sharton ke liye ${support} par contact karein.`;
 const summary='Live kundli demo, Q&A, recording, BNN eBook, study material aur personal guidance. Completion ke baad certificate.';
 const kit=[
  ['book','BNN eBook','Class ke baad concepts revise karne ke liye digital study material.',cfg.ebookPreview],
@@ -62,8 +69,8 @@ const faq=[
  ['Study material kaise milega?', 'BNN eBook aur study material har paid participant ke liye included hain. Access ki jaankari WhatsApp par milegi.'],
  ['Personal guidance kaise milegi?',guidance],
  ['Certificate kab milega?','Class ki completion requirements poori karne par certificate milega. '+certificate],
- ['Joining link kaise milega?', 'Checkout par apna WhatsApp number dein. Payment verify hone ke baad confirmation page par WhatsApp community join karein. Class link aur updates wahin milenge.'],
- ['Cancellation aur refund ka kya process hai?',esc(cfg.refundPolicy)||'Abhi registration band hai. Payment khulne se pehle cancellation aur refund ki shartein yahan share ki jaayengi.'],
+ ['Joining link kaise milega?', hosted?`Razorpay par apna WhatsApp number dein. Payment ke baad joining instructions follow karein. Agar link na mile toh receipt ID ke saath ${support} par likhein.`:'Checkout par apna WhatsApp number dein. Payment verify hone ke baad confirmation page par WhatsApp community join karein. Class link aur updates wahin milenge.'],
+ ['Cancellation aur refund ka kya process hai?',esc(cfg.refundPolicy)||`Payment se pehle cancellation aur refund ki shartein ${support} par confirm kar lein.`],
  ['Payment fail ho gayi ya link nahi mila?',`Agar paise kat gaye hain toh dobara payment na karein. <a href="thankyou.html">Payment status check karein</a>. Failed status ho aur paise na kate hon toh phir se try karein. Help ke liye ${support} par contact karein.`]
 ];
 function asset(path,ext){
@@ -109,7 +116,7 @@ const home=`<main id="main">
 <div class="portrait">${wheel}${spark}${spark}${spark}${spark}
 <div class="frame"><img src="assets/anchal.webp" width="1023" height="942" fetchpriority="high" alt="Dr. Anchal Rana holding a Bhrigu Nandi Nadi book"><div class="byline"><small>${i('star')} BNN Mentor ${i('star')}</small><strong>Dr. Anchal Rana</strong></div></div>
 <div class="seal"><small><span>One-time </span>fee</small><b>${fee}</b>${i('star')}</div></div>
-<div class="hero-buy"><div class="hero-links">${action('hero')}<a class="sample-link" href="#demo">${i('screen')} Try a sample chart</a></div><div class="status"><span data-info>Agli date jald announce hogi · Updates free hain</span></div></div>
+<div class="hero-buy"><div class="hero-links">${action('hero')}<a class="sample-link" href="#demo">${i('screen')} Try a sample chart</a></div><div class="status"><span data-info>Agli date jald announce hogi · ${direct?'Pay via Razorpay':'Updates free hain'}</span></div></div>
 </div></section>
 <div class="benefits"><div class="wrap">${[['screen','Live kundli demo'],['rotate','Full recording'],['book','BNN eBook'],['lotus','Personal guidance'],['award','Certificate']].map(([ic,t])=>`<div>${i(ic)}${t}</div>`).join('')}</div></div>
 <section id="problem" class="wrap problem"><h2>Grahon ke naam yaad hain.<br><em>Kundli phir bhi mushkil lagti hai?</em></h2><p>Surya aur Budh ka matlab alag-alag samajh aata hai. Par dono ek hi khane mein hon toh kya dekhein? Aur timing ka sawaal aaye toh kahaan se shuru karein?</p></section>
@@ -141,9 +148,9 @@ ${clip(cfg.video,cfg.captions,cfg.videoPoster||'teaching.webp','BNN chart walkth
 }).join('')}</div></div></section>
 <section id="kit" class="wrap space resources"><div class="kit-heading">${label('Included with registration')}<h2>Aapki <em>learning kit</em></h2>
 </div><img class="kit-art" src="assets/learning-kit.svg" width="470" height="360" loading="lazy" alt=""><div class="kit">${kit.map(([icon,title,copy,img])=>`<article>${img?`<img loading="lazy" alt="${title} preview" src="${asset(img,['webp','jpg','png'])}">`:i(icon)}<div><h3>${title}</h3><p>${copy}</p></div></article>`).join('')}</div></section>
-<section id="offer" class="wrap booking-box"><div>${label('Live online masterclass')}<h2>Dr. Anchal ke saath<br><em>BNN seekhna shuru karein</em></h2><p>${summary}</p><p><b data-date>Agli date jald announce hogi</b> · ${time} · ${duration} · Hinglish</p></div><div class="book-now"><strong>${fee}</strong>One-time registration fee<div>${action('offer')}</div><small data-assurance>Updates lene ke liye payment nahi chahiye</small></div></section>
+<section id="offer" class="wrap booking-box"><div>${label('Live online masterclass')}<h2>Dr. Anchal ke saath<br><em>BNN seekhna shuru karein</em></h2><p>${summary}</p><p><b data-date>Agli date jald announce hogi</b> · ${time} · ${duration} · Hinglish</p></div><div class="book-now"><strong>${fee}</strong>One-time registration fee<div>${action('offer')}</div><small data-assurance>${direct?'Secure payment · Joining details on WhatsApp':'Updates lene ke liye payment nahi chahiye'}</small></div></section>
 <section class="tint" id="faq"><div class="wrap space questions"><div>${label('FAQs')}<h2>Aapke sawaal</h2><p>Aur kuch poochna hai?</p>${support}</div><div>${faq.map(([q,a])=>`<details name="faq"><summary>${q}${i('down')}</summary><p>${a}</p></details>`).join('')}</div></div></section>
-<section class="end center">${constellation}<div class="wrap">${label('Bhrigu Nandi Nadi')}<h2>Dr. Anchal ke saath<br>BNN ko samjhiye</h2><p>Live kundli par grahon ke connections ko step by step samjhiye.</p><p>${time} · ${duration} · Live online · Hinglish · Recording included · ${fee}</p>${action('closing')}<div class="status" data-info>Agli date jald announce hogi · Updates free hain</div></div></section>
+<section class="end center">${constellation}<div class="wrap">${label('Bhrigu Nandi Nadi')}<h2>Dr. Anchal ke saath<br>BNN ko samjhiye</h2><p>Live kundli par grahon ke connections ko step by step samjhiye.</p><p>${time} · ${duration} · Live online · Hinglish · Recording included · ${fee}</p>${action('closing')}<div class="status" data-info>Agli date jald announce hogi · ${direct?'Pay via Razorpay':'Updates free hain'}</div></div></section>
 </main><div id="sticky" hidden><b>${fee}</b>${action('sticky',true)}</div>`;
 const about=`<main id="main" class="wrap space mentor"><img src="assets/teaching.webp" alt="Dr. Anchal Rana with a BNN chart" width="1086" height="1448"><div>${label('About Sampoorna Astrology')}<h1>Dr. Anchal Rana</h1><p>Sampoorna Astrology ki founder Dr. Anchal Rana ne dental surgery (BDS) ki padhai ki aur dental surgeon ke taur par kaam kiya. Aaj woh Bhrigu Nandi Nadi, Vedic astrology, AstroTarot aur numerology sikhati hain.</p><p>Unki live BNN class mein aap ek sample chart ko step by step padhte hain. Pehle grahon ke meanings, phir unke combinations aur aakhir mein aapke sawaal.</p><p>${duration} · ${time} · Hinglish · ${fee}</p><p data-date>Agli date jald announce hogi</p>${action('about')}</div></main>`;
 const receipt=`<main id="main" class="wrap space receipt">${label('Sampoorna · BNN')}<h1 id="result" tabindex="-1">Payment status</h1><p id="message" role="status">Payment verify karne ke liye apni receipt ke saath Sampoorna se contact karein.</p>
@@ -166,13 +173,14 @@ writeFileSync('assets/sun.svg',mark);
 const displayDate=cfg.date?new Intl.DateTimeFormat('en-IN',{dateStyle:'long',timeZone:'Asia/Kolkata'}).format(new Date(cfg.date+'T'+cfg.time+':00+05:30')):'[Confirmed batch date]';
 const schedule=[displayDate,time,duration,'Live online','Hinglish'].join(' · ');
 const campaign={
- status:cfg.date&&cfg.registrationOpen?'Check provider settings before use':'Draft only. Registration is closed.',
+ status:live?'Check the date and provider settings before use':'Draft only. Registration is closed.',
+ registrationLink:direct?cfg.paymentURL:null,
  amountPaise:cfg.price*100,currency:'INR',
  checkoutTitle:'BNN Masterclass with Dr. Anchal Rana – '+fee,
  checkoutDescription:schedule+'. '+summary+' Joining details WhatsApp par milengi.',
  ad:'Kundli mein do grah saath hon toh unhe kaise padhein? Dr. Anchal Rana ke saath ek sample chart par BNN samjhiye. '+schedule+'. One-time fee '+fee+'.',
  confirmation:'Aapki BNN Masterclass seat confirm hai. '+fee+' ka payment mil gaya. '+schedule+'. '+summary+' Class link ke liye apni private WhatsApp community join karein. [Verified invitation]',
  reminder:'Dr. Anchal Rana ke saath aapki BNN class ka reminder. '+schedule+'. '+fee+' ka payment mil chuka hai. Class join karein [Session link]',
- incomplete:'BNN Masterclass ka registration abhi complete nahi hua hai. '+schedule+'. One-time fee '+fee+'. Agar paise kat gaye hain toh dobara payment na karein. Status ke liye '+cfg.supportEmail+' par contact karein. [Registration link]'
+ incomplete:'BNN Masterclass ka registration abhi complete nahi hua hai. '+schedule+'. One-time fee '+fee+'. Agar paise kat gaye hain toh dobara payment na karein. Status ke liye '+cfg.supportEmail+' par contact karein. '+(direct?cfg.paymentURL:'[Registration link]')
 };
 writeFileSync('campaign-copy.json',JSON.stringify(campaign,null,2));
