@@ -1,1 +1,7 @@
 .uix/
+.env
+.env.*
+*.sqlite*
+node_modules/
+*.log
+Sampoorna-Hostinger-Upload.zip
