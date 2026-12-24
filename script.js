@@ -106,6 +106,26 @@ pay.onclick=async e=>{
  }
 };
 all('video').forEach(v=>v.addEventListener('play',()=>track('VideoPlay',{section:v.closest('section')?.id||'reviews'}),{once:true}));
+const marquee=$('[data-video-marquee]');
+if(marquee){
+ const pauseMarquee=()=>marquee.classList.add('is-paused');
+ marquee.addEventListener('pointerdown',pauseMarquee,{passive:true});
+ marquee.addEventListener('touchstart',pauseMarquee,{passive:true});
+ all('[data-video-card]').forEach(card=>{
+  const video=card.querySelector('video');
+  const activate=()=>{
+   pauseMarquee();
+   all('[data-video-card] video').forEach(other=>{if(other!==video && !other.paused)other.pause()});
+   if(!video.getAttribute('src') && video.dataset.src){
+    video.src=video.dataset.src;
+    video.controls=true;
+    card.classList.add('is-loaded');
+    video.play().catch(()=>{});
+   }
+  };
+  card.addEventListener('click',activate);
+ });
+}
 all('.steps details').forEach((d,index)=>d.addEventListener('toggle',()=>{
  if(!d.open)return;
  $('.chartbox').dataset.step=index+1;

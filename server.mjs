@@ -19,8 +19,9 @@ if(command==='report'){
  const files=new Map();
  // Only these pages and client resources belong on the public HTTP surface.
  const pages=['index.html','about.html','privacy-policy.html','thankyou.html','styles.css','script.js','schedule.js'];
- for(const name of [...pages,...readdirSync('assets').map(file=>'assets/'+file)]){
-  const type=types[name.split('.').pop()];
+ const walk=dir=>readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(dir+'/'+e.name):[dir+'/'+e.name]);
+ for(const name of [...pages,...walk('assets')]){
+  const type=types[name.split('.').pop().toLowerCase()];
   if(typeof type==='string')files.set('/'+name,{type,data:readFileSync(name)});
  }
  const visitors=new Map();
@@ -32,9 +33,21 @@ if(command==='report'){
   res.setHeader('Referrer-Policy','no-referrer');
   res.setHeader('X-Frame-Options','DENY');
   if(req.method==='GET'||req.method==='HEAD'){
-   const file=files.get(path==='/'?'/index.html':path);
+   let decoded=path;try{decoded=decodeURIComponent(path)}catch{}
+   const file=files.get(decoded==='/'?'/index.html':decoded);
    if(!file)return send(404);
-   res.writeHead(200,{'Content-Type':file.type,'Cache-Control':'no-cache','Content-Length':file.data.length});return res.end(file.data);
+   const total=file.data.length, range=req.headers.range;
+   if(range){
+    const m=/bytes=(\d*)-(\d*)/.exec(range);
+    if(m){
+     const start=m[1]?Number(m[1]):0, end=m[2]?Math.min(Number(m[2]),total-1):total-1;
+     if(start>=total||start>end){res.writeHead(416,{'Content-Range':'bytes */'+total});return res.end()}
+     res.writeHead(206,{'Content-Type':file.type,'Content-Range':`bytes ${start}-${end}/${total}`,'Accept-Ranges':'bytes','Content-Length':end-start+1,'Cache-Control':'no-cache'});
+     return res.end(req.method==='HEAD'?undefined:file.data.subarray(start,end+1));
+    }
+   }
+   res.writeHead(200,{'Content-Type':file.type,'Accept-Ranges':'bytes','Cache-Control':'no-cache','Content-Length':total});
+   return res.end(req.method==='HEAD'?undefined:file.data);
   }
   if(req.method==='POST' && path==='/api/visit'){
    if(req.headers['sec-fetch-site']!=='same-origin')return send(403);

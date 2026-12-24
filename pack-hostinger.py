@@ -12,9 +12,9 @@ if offer["checkoutMode"] != "hosted":
 
 pages = ["index.html", "about.html", "privacy-policy.html", "thankyou.html"]
 files = {file: (root / file).read_bytes() for file in ["styles.css", "script.js", "schedule.js"]}
-for file in sorted((root / "assets").iterdir()):
+for file in sorted((root / "assets").rglob("*")):
     if file.is_file() and file.suffix.lower() in {".txt", ".webp", ".svg", ".woff2", ".png", ".jpg", ".mp4", ".vtt"}:
-        files["assets/" + file.name] = file.read_bytes()
+        files[file.relative_to(root).as_posix()] = file.read_bytes()
 
 # The shared hosting package has no Node reporting endpoints. Keep Meta events.
 client = files["script.js"].decode("utf-8")

@@ -1,4 +1,4 @@
-import {readFileSync,writeFileSync,existsSync} from 'node:fs';
+import {readFileSync,writeFileSync,existsSync,readdirSync} from 'node:fs';
 import {icon as i,mark,wheel,constellation,chart} from './art.mjs';
 import {fileURLToPath} from 'node:url';
 import './schedule.js';
@@ -107,6 +107,13 @@ const reviews=[
 ['Rahul Verma','Jaipur','Har concept ko examples ke saath explain kiya, isliye session interesting bhi tha aur samajhne mein bhi koi dikkat nahi hui.'],
 ['Aman Gupta','Lucknow','Anchal Ma’am ne har topic ko patiently explain kiya aur doubts bhi clear kiye.']];
 const spark=`<span class="spark">${i('star')}</span>`;
+const reviewVideos=existsSync('assets/videos')?readdirSync('assets/videos').filter(f=>/\.(mp4|webm)$/i.test(f)).sort():[];
+const videoCard=(file,idx,hidden=false)=>{
+ const thumb=file.replace(/\.(mp4|webm)$/i,'.webp');
+ const poster=existsSync('assets/videos/thumbs/'+thumb)?` poster="assets/videos/thumbs/${encodeURIComponent(thumb)}"`:'';
+ return `<div class="video-card" data-video-card${hidden?' aria-hidden="true"':''}><video preload="none" playsinline${poster} data-src="assets/videos/${encodeURIComponent(file)}"></video><button type="button" class="video-play"${hidden?' tabindex="-1"':''} aria-label="Play student review video ${idx+1}"><span class="play-ring"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v14l11-7-11-7Z"/></svg></span><small>Student Review ${idx+1} · Tap to watch</small></button></div>`;
+};
+const videoMarquee=reviewVideos.length?`<div class="video-marquee" data-video-marquee><div class="video-track">${reviewVideos.map((f,idx)=>videoCard(f,idx,false)).join('')}${reviewVideos.map((f,idx)=>videoCard(f,idx,true)).join('')}</div></div>`:'';
 const home=`<main id="main">
 <section class="hero">${constellation}<div class="wrap hero-grid">
 <div class="intro"><div class="kicker"><span class="live"></span>Live online masterclass <b></b> Beginners ke liye</div>
@@ -145,7 +152,7 @@ ${clip(cfg.video,cfg.captions,cfg.videoPoster||'teaching.webp','BNN chart walkth
 <div class="quotes">${reviews.map(([name,city,quote],idx)=>{
  const media=cfg.studentMedia?.[idx];
  return `<figure>${media?.video?clip(media.video,media.captions,media.poster,'Student feedback'):''}${media?.screenshot?`<img src="${asset(media.screenshot,['webp','jpg','png'])}" alt="Feedback from ${name}" loading="lazy">`:''}<span aria-hidden="true">“</span><blockquote>${quote}</blockquote><figcaption>${name} <small>${city}${media?.programme?' · '+esc(media.programme):''}</small></figcaption></figure>`
-}).join('')}</div></div></section>
+}).join('')}</div></div>${videoMarquee}</section>
 <section id="kit" class="wrap space resources"><div class="kit-heading">${label('Included with registration')}<h2>Aapki <em>learning kit</em></h2>
 </div><img class="kit-art" src="assets/learning-kit.svg" width="470" height="360" loading="lazy" alt=""><div class="kit">${kit.map(([icon,title,copy,img])=>`<article>${img?`<img loading="lazy" alt="${title} preview" src="${asset(img,['webp','jpg','png'])}">`:i(icon)}<div><h3>${title}</h3><p>${copy}</p></div></article>`).join('')}</div></section>
 <section id="offer" class="wrap booking-box"><div>${label('Live online masterclass')}<h2>Dr. Anchal ke saath<br><em>BNN seekhna shuru karein</em></h2><p>${summary}</p><p><b data-date>Agli date jald announce hogi</b> · ${time} · ${duration} · Hinglish</p></div><div class="book-now"><strong>${fee}</strong>One-time registration fee<div>${action('offer')}</div><small data-assurance>${direct?'Secure payment · Joining details on WhatsApp':'Updates lene ke liye payment nahi chahiye'}</small></div></section>
