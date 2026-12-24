@@ -1,4 +1,4 @@
-import {createHmac,timingSafeEqual} from 'node:crypto';
+import {createHash,createHmac,timingSafeEqual} from 'node:crypto';
 import './schedule.js';
 import {DatabaseSync} from 'node:sqlite';
 
@@ -34,7 +34,16 @@ export function ledger(config,env,dbPath=':memory:'){
    ON CONFLICT(payment) DO UPDATE SET state=excluded.state,buyer=excluded.buyer
    WHERE payments.state='failed' AND excluded.state='captured'`)
     .run(pid(p.id),lookup(p.email),p.status,start,config.price,config.minutes);
-  if(r.changes&&p.status==='captured')console.log(JSON.stringify({event:'Purchase',batch:config.date,value:config.price,currency:'INR'}));
+  if(r.changes&&p.status==='captured'){
+   console.log(JSON.stringify({event:'Purchase',batch:config.date,value:config.price,currency:'INR'}));
+   if(env.META_CAPI_TOKEN&&config.pixel){
+    const em=createHash('sha256').update(p.email.trim().toLowerCase()).digest('hex');
+    fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(config.pixel)}/events?access_token=${encodeURIComponent(env.META_CAPI_TOKEN)}`,{
+     method:'POST',headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({data:[{event_name:'Purchase',event_time:p.created_at,event_id:hash('event:'+p.id),action_source:'website',user_data:{em:[em]},custom_data:{currency:'INR',value:config.price}}]})
+    }).catch(()=>{});
+   }
+  }
   return 204;
  }
  function verify({id,email}){

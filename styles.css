@@ -128,7 +128,9 @@ footer{background:#fffaf2;font-size:14px}
 .footer-top{padding:46px 0;gap:25px;align-items:flex-start}
 .footer-top div{display:grid;gap:6px}
 .footer-top a{text-decoration:none}
-.footer-bottom{border-top:1px solid var(--line);padding:21px 0;gap:15px;color:#755f59;font-size:13px}
+.footer-bottom{border-top:1px solid var(--line);padding:21px 0;gap:15px;color:#755f59;font-size:13px;flex-wrap:wrap}
+.powered-by{display:inline-flex;align-items:center;gap:8px}
+.partner-logo{height:24px;width:auto;object-fit:contain;display:block}
 dialog{width:min(460px,92vw);border:1px solid var(--line);border-radius:20px;background:var(--paper);padding:38px;color:var(--text);box-shadow:0 24px 70px #2c081a40}
 dialog::backdrop{background:#051a35aa;backdrop-filter:blur(5px)}
 dialog h2{font-size:34px}.close{position:absolute;top:14px;right:14px;width:40px;height:40px}

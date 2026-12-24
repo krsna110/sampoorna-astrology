@@ -94,7 +94,7 @@ function exampleCard([title,copy],n){
 }
 
 const foot=`<footer id="contact"><div class="wrap"><div class="footer-top">${brand}<div><b>Contact Sampoorna</b>${support}</div><div><a href="about.html">About us</a><a href="privacy-policy.html">Privacy policy</a><a href="thankyou.html">Check payment status</a></div></div>
-<div class="footer-bottom">© 2026 Sampoorna Astrology <span>For educational purposes. Predictions and income are not guaranteed.</span></div></div></footer>
+<div class="footer-bottom">© 2026 Sampoorna Astrology <span class="powered-by">Powered by <img class="partner-logo" src="assets/adslancer-logo.png" alt="TheAdsLancer" loading="lazy"></span> <span>For educational purposes. Predictions and income are not guaranteed.</span></div></div></footer>
 <dialog id="updates" aria-labelledby="update-heading"><form method="dialog"><button aria-label="Close" class="close">${i('close')}</button></form>
 ${label('Batch updates')}<h2 id="update-heading">Agli class ki date</h2><p data-update>Agli date abhi confirm nahi hui hai. Updates ke liye Sampoorna ki WhatsApp community join karein ya humein email karein.</p>
 <a id="community" class="action" href="${esc(cfg.whatsApp)}" target="_blank" rel="noopener noreferrer">${i('chat')}Open WhatsApp ${i('arrow')}</a>
