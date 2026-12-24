@@ -15,8 +15,9 @@ function track(event,props={},eventID){
  }
 }
 if(page==='index'){
- track('LandingPageView');
- track('ViewContent',{content_name:'BNN Masterclass',value:config.price,currency:'INR'});
+ window.addEventListener('load',()=>{
+  track('ViewContent',{content_name:'BNN Masterclass',content_type:'product',content_ids:['bnn-masterclass'],value:config.price,currency:'INR'});
+ },{once:true});
 }
 if(page==='index' && production)fetch('api/visit',{method:'POST',keepalive:true}).catch(()=>{});
 const {stamp:start,hosted}=scheduleFor(config);
@@ -56,7 +57,7 @@ buttons.forEach(b=>b.onclick=e=>{
  track('CTA_Click',{position,intent:active?'book':'updates'});
  if(active&&hosted){
   // Use native navigation even on static hosting. No tracking request blocks payment.
-  track('InitiateCheckout',{value:config.price,currency:'INR',position});
+  track('InitiateCheckout',{content_name:'BNN Masterclass',content_type:'product',content_ids:['bnn-masterclass'],value:config.price,currency:'INR',position});
   if(production)fetch('api/checkout',{method:'POST',keepalive:true,
    headers:{'Content-Type':'application/json'},body:JSON.stringify({price:config.price,start})
   }).catch(()=>{});
@@ -173,8 +174,8 @@ if(location.protocol==='file:'||!config.date||hosted){
   $('#join').onclick=()=>track('WhatsAppClick',{intent:'paid'});
   try{
    const key='sampoorna_purchase_'+(config.date||'hosted');
-   if(!sessionStorage.getItem(key)){sessionStorage.setItem(key,'1');track('Purchase',{value:config.price,currency:'INR'});}
-  }catch{track('Purchase',{value:config.price,currency:'INR'});}
+   if(!sessionStorage.getItem(key)){sessionStorage.setItem(key,'1');track('Purchase',{content_name:'BNN Masterclass',content_type:'product',content_ids:['bnn-masterclass'],value:config.price,currency:'INR'});}
+  }catch{track('Purchase',{content_name:'BNN Masterclass',content_type:'product',content_ids:['bnn-masterclass'],value:config.price,currency:'INR'});}
  }else{
   msg.textContent=(query.get('status')==='cancelled'?'Checkout band ho gaya. ':'')+'Agar paise kat gaye hain toh dobara payment na karein. Apni Razorpay receipt ID ke saath Sampoorna team se contact karein.';
  }
