@@ -6,19 +6,9 @@ const page=document.body.dataset.page;
 const production=location.hostname===config.analyticsHost && location.protocol==='https:';
 const query=new URLSearchParams(location.search);
 if(page==='thankyou'&&location.protocol!=='file:'&&location.search)history.replaceState(null,'',location.pathname);
-if(production && config.pixel){
- const pixel=window.fbq=window.fbq||function(){if(pixel.callMethod)pixel.callMethod(...arguments);else pixel.queue.push(arguments)};
- if(!pixel.queue){
-  pixel.queue=[];pixel.loaded=true;pixel.version='2.0';window._fbq=pixel;
-  const js=document.createElement('script');js.src='https://connect.facebook.net/en_US/fbevents.js';js.async=true;document.head.append(js);
-  if(page==='thankyou')pixel('set','autoConfig',false,config.pixel);
-  pixel('init',config.pixel);
- }
- pixel('track','PageView');
-}
 function track(event,props={},eventID){
  (window.dataLayer??=[]).push({event,page,...props,...(eventID?{event_id:eventID}:{})});
- if(production && window.fbq){
+ if(typeof window.fbq==='function'){
   const method=['ViewContent','InitiateCheckout','Purchase'].includes(event)?'track':'trackCustom';
   if(eventID) window.fbq(method,event,props,{eventID});
   else window.fbq(method,event,props);
@@ -166,14 +156,28 @@ if(query.get('status')==='cancelled'){
 }
 form.hidden=false;
 if(query.get('status')!=='cancelled')msg.textContent='Razorpay receipt ka payment ID aur checkout par diya hua email daalein.';
-if(location.protocol==='file:'||!config.date||hosted){
- form.hidden=true;
- msg.textContent=(query.get('status')==='cancelled'?'Checkout band ho gaya. ':'')+'Agar paise kat gaye hain toh dobara payment na karein. Apni Razorpay receipt ID ke saath Sampoorna team se contact karein.';
-}
 function calendar(start,minutes){
  const stamp=ms=>new Date(ms).toISOString().replace(/[-:]/g,'').replace(/\.\d+Z/,'Z');
  const ical=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Sampoorna//BNN//EN','BEGIN:VEVENT','UID:BNN-'+start+'@sampoorna.theadslancer.com','DTSTAMP:'+stamp(Date.now()),'DTSTART:'+stamp(start),'DTEND:'+stamp(start+minutes*60000),'SUMMARY:Live BNN Masterclass with Dr. Anchal Rana','DESCRIPTION:Check WhatsApp for your joining details.','BEGIN:VALARM','TRIGGER:-PT15M','ACTION:DISPLAY','DESCRIPTION:BNN masterclass starts in 15 minutes','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n');
  return URL.createObjectURL(new Blob([ical],{type:'text/calendar;charset=utf-8'}));
+}
+if(location.protocol==='file:'||!config.date||hosted){
+ form.hidden=true;
+ if(hosted && query.get('status')!=='cancelled'){
+  $('#result').textContent='Aapki seat confirm hai!';
+  msg.textContent='Payment successful! Class link, eBook aur saare updates ke liye abhi WhatsApp community join karein.';
+  $('#confirmed').hidden=false;
+  $('#when').textContent=scheduled()?fmt(start)+' · 12:00 PM IST':'Agli class ki date aur joining details WhatsApp par share ki jaayengi';
+  if(scheduled())$('#calendar').href=calendar(start,config.minutes);
+  else $('#calendar').hidden=true;
+  $('#join').onclick=()=>track('WhatsAppClick',{intent:'paid'});
+  try{
+   const key='sampoorna_purchase_'+(config.date||'hosted');
+   if(!sessionStorage.getItem(key)){sessionStorage.setItem(key,'1');track('Purchase',{value:config.price,currency:'INR'});}
+  }catch{track('Purchase',{value:config.price,currency:'INR'});}
+ }else{
+  msg.textContent=(query.get('status')==='cancelled'?'Checkout band ho gaya. ':'')+'Agar paise kat gaye hain toh dobara payment na karein. Apni Razorpay receipt ID ke saath Sampoorna team se contact karein.';
+ }
 }
 form.onsubmit=async e=>{
  e.preventDefault();form.querySelector('button').disabled=true;
