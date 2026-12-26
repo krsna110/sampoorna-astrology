@@ -11,12 +11,14 @@ const time=(hour%12||12)+cfg.time.slice(2)+(hour>=12?' PM':' AM')+' IST';
 const duration=cfg.minutes+' min';
 const brand=`<a class="brand" href="index.html" aria-label="Sampoorna Astrology home">${mark}<span>Sampoorna<small>Astrology</small></span></a>`;
 const support=`<a href="mailto:${esc(cfg.supportEmail)}">${esc(cfg.supportEmail)}</a>`;
+const displayDate=cfg.date?new Intl.DateTimeFormat('en-IN',{dateStyle:'long',timeZone:'Asia/Kolkata'}).format(new Date(cfg.date+'T'+cfg.time+':00+05:30')):'Agli date jald announce hogi';
+const shortDate=cfg.date?new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short',timeZone:'Asia/Kolkata'}).format(new Date(cfg.date+'T'+cfg.time+':00+05:30')):'';
 const label=t=>`<div class="label">${i('star')}${t}</div>`;
 const {live,hosted}=scheduleFor(cfg);
 const direct=live && hosted;
 function action(pos,compact=false){
  const href=direct?esc(cfg.paymentURL):'#contact';
- const text=direct?'Reserve My Seat – '+fee:(compact?'Get batch updates':'Get next batch updates');
+ const text=direct?('Reserve My Seat – '+fee+(shortDate&&(pos==='hero'||pos==='offer')?' · '+shortDate:'')):(compact?'Get batch updates':'Get next batch updates');
  return `<a class="action ${compact?'compact':''}" href="${href}" data-action="${pos}">${i(direct?'lock':'chat')}<span>${text}</span>${i('arrow')}</a>`;
 }
 const menu=home=>`<header><div class="wrap head">${brand}<nav id="main-nav" aria-label="Main navigation">${[['demo','Class preview'],['syllabus','Curriculum'],['mentor','Mentor'],['faq','FAQs']].map(([hash,text])=>`<a href="${home?'':'index.html'}#${hash}">${text}</a>`).join('')}</nav>${action('header',true)}<a href="${home?'': 'index.html'}#demo" class="mobile-preview">Preview</a><button type="button" id="menu" aria-expanded="false" aria-label="Toggle navigation" aria-controls="main-nav">${i('menu')}${i('close')}</button></div></header>`;
@@ -119,11 +121,11 @@ const home=`<main id="main">
 <div class="intro"><div class="kicker"><span class="live"></span>Live online masterclass <b></b> Beginners ke liye</div>
 <h1>Grahon ka rishta<br>samjhiye <em>BNN se<svg viewBox="0 0 256 15" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M1 13Q70 -7 199 5Q238 9 255 14Q116 1 5 15Z"/></svg></em></h1>
 <p class="deck">Kundli mein do grah saath hon toh kya matlab hai? Dr. Anchal Rana ke saath live chart par <strong>Bhrigu Nandi Nadi (BNN)</strong> se combinations aur transits samjhiye.</p>
-<div class="specs"><span>${i('clock')}${duration}</span><span>${i('calendar')}${time}</span><span>${i('language')}Hinglish</span></div></div>
+<div class="specs"><span>${i('clock')}${duration}</span><span>${i('calendar')}${cfg.date?`<span data-date>${displayDate}</span> · `:''}${time}</span><span>${i('language')}Hinglish</span></div></div>
 <div class="portrait">${wheel}${spark}${spark}${spark}${spark}
 <div class="frame"><img src="assets/anchal.webp" width="1023" height="942" fetchpriority="high" alt="Dr. Anchal Rana holding a Bhrigu Nandi Nadi book"><div class="byline"><small>${i('star')} BNN Mentor ${i('star')}</small><strong>Dr. Anchal Rana</strong></div></div>
 <div class="seal"><small><span>One-time </span>fee</small><b>${fee}</b>${i('star')}</div></div>
-<div class="hero-buy"><div class="hero-links">${action('hero')}<a class="sample-link" href="#demo">${i('screen')} Try a sample chart</a></div><div class="status"><span data-info>Agli date jald announce hogi · ${direct?'Pay via Razorpay':'Updates free hain'}</span></div></div>
+<div class="hero-buy"><div class="hero-links">${action('hero')}<a class="sample-link" href="#demo">${i('screen')} Try a sample chart</a></div><div class="countdown" data-countdown hidden><span>Class starts in</span><div><b data-cd="d">00</b><small>d</small><b data-cd="h">00</b><small>h</small><b data-cd="m">00</b><small>m</small><b data-cd="s">00</b><small>s</small></div></div><div class="status"><span data-info>${displayDate} · ${direct?'Pay via Razorpay':'Updates free hain'}</span></div></div>
 </div></section>
 <div class="benefits"><div class="wrap">${[['screen','Live kundli demo'],['rotate','Full recording'],['book','BNN eBook'],['lotus','Personal guidance'],['award','Certificate']].map(([ic,t])=>`<div>${i(ic)}${t}</div>`).join('')}</div></div>
 <section id="problem" class="wrap problem"><h2>Grahon ke naam yaad hain.<br><em>Kundli phir bhi mushkil lagti hai?</em></h2><p>Surya aur Budh ka matlab alag-alag samajh aata hai. Par dono ek hi khane mein hon toh kya dekhein? Aur timing ka sawaal aaye toh kahaan se shuru karein?</p></section>
@@ -156,10 +158,10 @@ ${videoMarquee}
 }).join('')}</div></div></section>
 <section id="kit" class="wrap space resources"><div class="kit-heading">${label('Included with registration')}<h2>Aapki <em>learning kit</em></h2>
 </div><img class="kit-art" src="assets/learning-kit.svg" width="470" height="360" loading="lazy" alt=""><div class="kit">${kit.map(([icon,title,copy,img])=>`<article>${img?`<img loading="lazy" alt="${title} preview" src="${asset(img,['webp','jpg','png'])}">`:i(icon)}<div><h3>${title}</h3><p>${copy}</p></div></article>`).join('')}</div></section>
-<section id="offer" class="wrap booking-box"><div>${label('Live online masterclass')}<h2>Dr. Anchal ke saath<br><em>BNN seekhna shuru karein</em></h2><p>${summary}</p><p><b data-date>Agli date jald announce hogi</b> · ${time} · ${duration} · Hinglish</p></div><div class="book-now"><strong>${fee}</strong>One-time registration fee<div>${action('offer')}</div><small data-assurance>${direct?'Secure payment · Joining details on WhatsApp':'Updates lene ke liye payment nahi chahiye'}</small></div></section>
+<section id="offer" class="wrap booking-box"><div>${label('Live online masterclass')}<h2>Dr. Anchal ke saath<br><em>BNN seekhna shuru karein</em></h2><p>${summary}</p><p><b data-date>${displayDate}</b> · ${time} · ${duration} · Hinglish</p></div><div class="book-now"><strong>${fee}</strong>One-time registration fee<div>${action('offer')}</div><small data-assurance>${direct?'Secure payment · Joining details on WhatsApp':'Updates lene ke liye payment nahi chahiye'}</small></div></section>
 <section class="tint" id="faq"><div class="wrap space questions"><div>${label('FAQs')}<h2>Aapke sawaal</h2><p>Aur kuch poochna hai?</p>${support}</div><div>${faq.map(([q,a])=>`<details name="faq"><summary>${q}${i('down')}</summary><p>${a}</p></details>`).join('')}</div></div></section>
-<section class="end center">${constellation}<div class="wrap">${label('Bhrigu Nandi Nadi')}<h2>Dr. Anchal ke saath<br>BNN ko samjhiye</h2><p>Live kundli par grahon ke connections ko step by step samjhiye.</p><p>${time} · ${duration} · Live online · Hinglish · Recording included · ${fee}</p>${action('closing')}<div class="status" data-info>Agli date jald announce hogi · ${direct?'Pay via Razorpay':'Updates free hain'}</div></div></section>
-</main><div id="sticky" hidden><b>${fee}</b>${action('sticky',true)}</div>`;
+<section class="end center">${constellation}<div class="wrap">${label('Bhrigu Nandi Nadi')}<h2>Dr. Anchal ke saath<br>BNN ko samjhiye</h2><p>Live kundli par grahon ke connections ko step by step samjhiye.</p><p>${time} · ${duration} · Live online · Hinglish · Recording included · ${fee}</p>${action('closing')}<div class="status" data-info>${displayDate} · ${direct?'Pay via Razorpay':'Updates free hain'}</div></div></section>
+</main><div id="sticky" hidden><div class="sticky-meta"><b>${fee}</b>${shortDate?`<small data-sticky-date>${shortDate} · ${time}</small>`:''}</div>${action('sticky',true)}</div>`;
 const about=`<main id="main" class="wrap space mentor"><img src="assets/teaching.webp" alt="Dr. Anchal Rana with a BNN chart" width="1086" height="1448"><div>${label('About Sampoorna Astrology')}<h1>Dr. Anchal Rana</h1><p>Sampoorna Astrology ki founder Dr. Anchal Rana ne dental surgery (BDS) ki padhai ki aur dental surgeon ke taur par kaam kiya. Aaj woh Bhrigu Nandi Nadi, Vedic astrology, AstroTarot aur numerology sikhati hain.</p><p>Unki live BNN class mein aap ek sample chart ko step by step padhte hain. Pehle grahon ke meanings, phir unke combinations aur aakhir mein aapke sawaal.</p><p>${duration} · ${time} · Hinglish · ${fee}</p><p data-date>Agli date jald announce hogi</p>${action('about')}</div></main>`;
 const receipt=`<main id="main" class="wrap space receipt"><div class="receipt-card"><div class="receipt-badge" aria-hidden="true">${i('check')}</div>${label('Sampoorna · BNN')}<h1 id="result" tabindex="-1">Payment status</h1><p id="message" role="status">Payment verify karne ke liye apni receipt ke saath Sampoorna se contact karein.</p>
 <form id="verify" method="post" action="api/receipt" hidden><label>Razorpay payment ID<input name="id" required pattern="pay_[A-Za-z0-9]{6,64}" placeholder="pay_…" maxlength="68" autocomplete="off"></label><label>Email<input type="email" name="email" required maxlength="254" autocomplete="email"></label><button class="action">Check payment ${i('arrow')}</button></form>
@@ -180,8 +182,7 @@ writeFileSync(file+'.html',html+'\n');
 }
 writeFileSync('assets/sun.svg',mark);
 
-const displayDate=cfg.date?new Intl.DateTimeFormat('en-IN',{dateStyle:'long',timeZone:'Asia/Kolkata'}).format(new Date(cfg.date+'T'+cfg.time+':00+05:30')):'[Confirmed batch date]';
-const schedule=[displayDate,time,duration,'Live online','Hinglish'].join(' · ');
+const schedule=[cfg.date?displayDate:'[Confirmed batch date]',time,duration,'Live online','Hinglish'].join(' · ');
 const campaign={
  status:live?'Check the date and provider settings before use':'Draft only. Registration is closed.',
  registrationLink:direct?cfg.paymentURL:null,

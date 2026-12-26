@@ -24,19 +24,36 @@ const {stamp:start,hosted}=scheduleFor(config);
 const scheduled=()=>scheduleFor(config).future;
 const open=()=>scheduleFor(config).live;
 const fmt=stamp=>new Intl.DateTimeFormat('en-IN',{dateStyle:'long',timeZone:'Asia/Kolkata'}).format(stamp);
+const shortFmt=stamp=>new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short',timeZone:'Asia/Kolkata'}).format(stamp);
 const buttons=all('[data-action]');
 function refresh(){
- const active=open(), date=scheduled()?fmt(start):'Agli date jald announce hogi';
+ const active=open(), date=scheduled()?fmt(start):'Agli date jald announce hogi', short=scheduled()?shortFmt(start):'';
  all('[data-assurance]').forEach(n=>n.textContent=active?'Secure payment · Joining details on WhatsApp':'Updates lene ke liye payment nahi chahiye');
  all('[data-date]').forEach(n=>n.textContent=date);
  all('[data-info]').forEach(n=>n.textContent=date+(active?' · Pay via Razorpay':' · Updates free hain'));
  $('[data-update]').textContent=(scheduled()?date+' ke liye registration band hai.':'Agli date abhi confirm nahi hui hai.')+' Updates ke liye Sampoorna ki WhatsApp community join karein ya humein email karein.';
  for(const b of buttons){
   b.href=active&&hosted?config.paymentURL:'#contact';
-  b.querySelector('span').textContent=active?'Reserve My Seat – ₹'+config.price:(b.matches('.compact')?'Get batch updates':'Get next batch updates');
+  const showDate=short && (b.dataset.action==='hero'||b.dataset.action==='offer');
+  b.querySelector('span').textContent=active?('Reserve My Seat – ₹'+config.price+(showDate?' · '+short:'')):(b.matches('.compact')?'Get batch updates':'Get next batch updates');
   b.firstElementChild.style.display=active?'none':'';
  }
  if(!active)$('#booking').close();
+}
+const cd=$('[data-countdown]');
+if(cd){
+ const pad=n=>String(n).padStart(2,'0');
+ const tick=()=>{
+  const diff=scheduled()?start-Date.now():0;
+  cd.hidden=diff<=0;
+  if(diff<=0)return;
+  const s=Math.floor(diff/1000);
+  cd.querySelector('[data-cd="d"]').textContent=pad(Math.floor(s/86400));
+  cd.querySelector('[data-cd="h"]').textContent=pad(Math.floor((s%86400)/3600));
+  cd.querySelector('[data-cd="m"]').textContent=pad(Math.floor((s%3600)/60));
+  cd.querySelector('[data-cd="s"]').textContent=pad(s%60);
+ };
+ tick();setInterval(tick,1000);
 }
 refresh();window.addEventListener('pageshow',refresh);setInterval(refresh,30000);
 const menu=$('#menu'),nav=$('nav');
