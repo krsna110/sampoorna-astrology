@@ -31,6 +31,7 @@ function refresh(){
  all('[data-assurance]').forEach(n=>n.textContent=active?'Secure payment · Joining details on WhatsApp':'Updates lene ke liye payment nahi chahiye');
  all('[data-date]').forEach(n=>n.textContent=date);
  all('[data-info]').forEach(n=>n.textContent=date+(active?' · Pay via Razorpay':' · Updates free hain'));
+ all('[data-sticky-date]').forEach(n=>n.textContent=(short||'Agli date jald')+(short?' · 5:00 PM IST':''));
  $('[data-update]').textContent=(scheduled()?date+' ke liye registration band hai.':'Agli date abhi confirm nahi hui hai.')+' Updates ke liye Sampoorna ki WhatsApp community join karein ya humein email karein.';
  for(const b of buttons){
   b.href=active&&hosted?config.paymentURL:'#contact';
@@ -40,18 +41,20 @@ function refresh(){
  }
  if(!active)$('#booking').close();
 }
-const cd=$('[data-countdown]');
-if(cd){
+const cds=all('[data-countdown]');
+if(cds.length){
  const pad=n=>String(n).padStart(2,'0');
  const tick=()=>{
   const diff=scheduled()?start-Date.now():0;
-  cd.hidden=diff<=0;
-  if(diff<=0)return;
-  const s=Math.floor(diff/1000);
-  cd.querySelector('[data-cd="d"]').textContent=pad(Math.floor(s/86400));
-  cd.querySelector('[data-cd="h"]').textContent=pad(Math.floor((s%86400)/3600));
-  cd.querySelector('[data-cd="m"]').textContent=pad(Math.floor((s%3600)/60));
-  cd.querySelector('[data-cd="s"]').textContent=pad(s%60);
+  for(const cd of cds){
+   cd.hidden=diff<=0;
+   if(diff<=0)continue;
+   const s=Math.floor(diff/1000);
+   cd.querySelector('[data-cd="d"]').textContent=pad(Math.floor(s/86400));
+   cd.querySelector('[data-cd="h"]').textContent=pad(Math.floor((s%86400)/3600));
+   cd.querySelector('[data-cd="m"]').textContent=pad(Math.floor((s%3600)/60));
+   cd.querySelector('[data-cd="s"]').textContent=pad(s%60);
+  }
  };
  tick();setInterval(tick,1000);
 }
@@ -154,13 +157,10 @@ if(practice){
 }
 if($('#sticky')){
  const sticky=$('#sticky');
- const avoid=[$('.practice'),$('[data-action="curriculum"]'),$('[data-action="offer"]'),$('.end'),$('footer')];
  const update=()=>{
-  sticky.hidden=!!$('dialog[open]')||innerWidth>730||$('.hero-buy').getBoundingClientRect().bottom>0||avoid.some(el=>{
-   const r=el.getBoundingClientRect();return r.top<innerHeight && r.bottom>0;
-  });
+  sticky.hidden=!!$('dialog[open]')||$('.hero-buy').getBoundingClientRect().bottom>0;
  };
- all('dialog,details').forEach(el=>el.addEventListener('toggle',update));
+ all('dialog').forEach(el=>el.addEventListener('toggle',update));
  window.addEventListener('scroll',update,{passive:true});window.addEventListener('resize',update);update();
 }
 if(page!=='thankyou')return;
@@ -185,7 +185,7 @@ if(location.protocol==='file:'||!config.date||hosted){
   $('#result').textContent='Aapki seat confirm hai!';
   msg.textContent='Payment successful! Class link, eBook aur saare updates ke liye abhi WhatsApp community join karein.';
   $('#confirmed').hidden=false;
-  $('#when').textContent=scheduled()?fmt(start)+' · 12:00 PM IST':'Agli class ki date aur joining details WhatsApp par share ki jaayengi';
+  $('#when').textContent=scheduled()?fmt(start)+' · 5:00 PM IST':'Agli class ki date aur joining details WhatsApp par share ki jaayengi';
   if(scheduled())$('#calendar').href=calendar(start,config.minutes);
   else $('#calendar').hidden=true;
   $('#join').onclick=()=>track('WhatsAppClick',{intent:'paid'});
