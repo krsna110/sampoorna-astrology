@@ -31,7 +31,7 @@ function refresh(){
  all('[data-assurance]').forEach(n=>n.textContent=active?'Secure payment · Joining details on WhatsApp':'Updates lene ke liye payment nahi chahiye');
  all('[data-date]').forEach(n=>n.textContent=date);
  all('[data-info]').forEach(n=>n.textContent=date+(active?' · Pay via Razorpay':' · Updates free hain'));
- all('[data-sticky-date]').forEach(n=>n.textContent=(short||'Agli date jald')+(short?' · 12:00 PM IST':''));
+ all('[data-sticky-date]').forEach(n=>n.textContent=(short||'Agli date jald')+(short?' · 5:00 PM IST':''));
  $('[data-update]').textContent=(scheduled()?date+' ke liye registration band hai.':'Agli date abhi confirm nahi hui hai.')+' Updates ke liye Sampoorna ki WhatsApp community join karein ya humein email karein.';
  for(const b of buttons){
   b.href=active&&hosted?config.paymentURL:'#contact';
@@ -185,7 +185,7 @@ if(location.protocol==='file:'||!config.date||hosted){
   $('#result').textContent='Aapki seat confirm hai!';
   msg.textContent='Payment successful! Class link, eBook aur saare updates ke liye abhi WhatsApp community join karein.';
   $('#confirmed').hidden=false;
-  $('#when').textContent=scheduled()?fmt(start)+' · 12:00 PM IST':'Agli class ki date aur joining details WhatsApp par share ki jaayengi';
+  $('#when').textContent=scheduled()?fmt(start)+' · 5:00 PM IST':'Agli class ki date aur joining details WhatsApp par share ki jaayengi';
   if(scheduled())$('#calendar').href=calendar(start,config.minutes);
   else $('#calendar').hidden=true;
   $('#join').onclick=()=>track('WhatsAppClick',{intent:'paid'});
